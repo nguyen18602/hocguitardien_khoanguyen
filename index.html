@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học guitar điện mỗi ngày</title>
+<meta name="claude:search" content="Trang tự học guitar điện bằng tiếng Việt: lộ trình nhạc lý từ cơ bản đến nâng cao, cần đàn tương tác, bài tập và bài nhạc có khuông nhạc kèm tab, lên dây bằng micro. Trang nghe tiếng đàn qua micro hoặc file ghi âm, chấm điểm và chỉ ra nốt cần sửa. Có thư viện hợp âm K-pop, US-UK, V-pop. Giao diện xanh ngọc với cây đàn điện màu đỏ. Tương tự Yousician, Rocksmith.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b5f69'/%3E%3Cpath d='M50 84C30 62 20 44 20 32c0-10 14-15 30-15s30 5 30 15c0 12-10 30-30 52z' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* Ý tưởng: cây đàn đỏ trên nền xanh ngọc kiểu sơn guitar thập niên 60; vàng của miếng pick là điểm nhấn */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f7,#0b1516);--card:light-dark(#fff,#132224);--ink:light-dark(#10272a,#e9f3f3);--soft:light-dark(#4f686b,#9fb8ba);--line:light-dark(#d8e4e4,#254043);--tint:light-dark(#e2f0f0,#18343a);--lead:light-dark(#0b6b76,#6fd0d8);--onlead:light-dark(#fff,#08191b);--hero:#0b5f69;--pick:#ffd166;--red:light-dark(#c7301f,#ff8d7c);--redBg:light-dark(#fde9e5,#46201b);--ok:light-dark(#14784a,#70d8a2);--okBg:light-dark(#dff4e9,#143a2a);--warn:light-dark(#7d5200,#f6c667);--warnBg:light-dark(#fff2d6,#3b2d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;font-weight:800;margin:0;text-wrap:balance}p{margin:0}
+button,select,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+select{font-weight:500;padding:0 10px}button:hover,.btn:hover{border-color:var(--lead)}button:disabled{opacity:.5;cursor:default}
+:is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--lead);outline-offset:2px}
+button.pri,.btn.pri{background:var(--lead);border-color:var(--lead);color:var(--onlead)}
+.soft{color:var(--soft)}.sm{font-size:14px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 56px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top svg.logo{width:42px;height:42px;flex:none}.top h1{font-size:20px}
+.fire{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap}.fire b{font-size:22px;color:var(--red);margin-right:4px}
+nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;min-height:44px;border-radius:11px;color:var(--soft);text-decoration:none;font-weight:700;white-space:nowrap}
+nav a.on{background:var(--lead);color:var(--onlead)}
+@media(max-width:700px){nav a{font-size:14px;padding:0 10px}nav a svg{display:none}.fire span{display:none}.top h1{font-size:18px}}#mh{margin-bottom:12px}
+</style>
+<div class="wrap">
+<header class="top"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b5f69"/><path d="M50 84C30 62 20 44 20 32c0-10 14-15 30-15s30 5 30 15c0 12-10 30-30 52z" fill="#ffd166"/></svg><h1>Học guitar điện mỗi ngày</h1><div class="fire"><b id="streak">0</b>ngày<span> liên tiếp</span></div></header>
+<nav id="nav" aria-label="Các phần"></nav>
+<style>
+.hero{background:var(--hero);color:#fff;border-radius:22px;overflow:hidden;margin-bottom:24px;position:relative}
+.hero .tx{padding:clamp(20px,4vw,36px) clamp(18px,4vw,36px) 0;max-width:560px;position:relative;z-index:1}
+.hero h2{font-size:clamp(28px,5vw,44px);line-height:1.05;margin-bottom:10px}.hero p{color:#d3ecee;margin-bottom:16px}
+.hero .btn{background:var(--pick);border-color:var(--pick);color:#2b2000}
+.hero svg.gt{display:block;width:100%;height:auto;margin-top:-70px}
+@media(max-width:640px){.hero svg.gt{margin-top:4px;width:170%;margin-left:-70%}}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 12px;flex-wrap:wrap}.sec h2,.sec h3{font-size:22px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;padding:14px;border-radius:16px;min-height:136px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.step svg{color:var(--lead);width:28px;height:28px}.step b{line-height:1.25}.step small{color:var(--soft);font-size:13px;font-weight:400;line-height:1.35}
+.step.done{background:var(--okBg);border-color:transparent}.step.done svg{color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,22px)}
+.card h3{font-size:18px;margin-bottom:10px}
+.nums{display:flex;gap:26px;flex-wrap:wrap}.nums b{display:block;font-size:34px;line-height:1.1;font-weight:800;color:var(--lead)}.nums span{font-size:14px;color:var(--soft)}
+</style>
+<main id="app"></main>
+<style>
+.lv{margin-bottom:26px}.lv h3{display:flex;align-items:center;gap:12px;font-size:20px;margin-bottom:10px}.lv h3 small{font-size:14px;font-weight:500;color:var(--soft)}
+.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.ls a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ls a:hover{border-color:var(--lead)}.ls b{display:block;line-height:1.25}.ls small{color:var(--soft);font-size:13px}
+.pk{width:34px;height:38px}.pk path{fill:var(--tint);stroke:var(--lead);stroke-width:2}.done .pk path{fill:var(--ok);stroke:var(--ok)}.next .pk path{fill:var(--pick);stroke:#b98200}
+.back{margin-bottom:14px}.ttl{margin-bottom:16px}.ttl h2{font-size:clamp(26px,4.5vw,36px)}.ttl p{color:var(--soft);margin-top:4px}
+.pts{display:grid;gap:12px;margin:0;padding:0;list-style:none;max-width:70ch}.pts li{padding-left:28px;position:relative}.pts li svg{position:absolute;left:0;top:4px;width:16px;height:18px;fill:var(--lead)}
+.err{background:var(--redBg);border-radius:14px;padding:12px 16px;margin-top:16px;max-width:74ch}.err b{color:var(--red)}
+.box{margin-top:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.q{border-top:1px solid var(--line);padding:14px 0}.q:first-of-type{border:0}.q p{font-weight:700;margin-bottom:8px}.q .ex{font-weight:400;margin:8px 0 0}
+.q button.r{background:var(--okBg);border-color:var(--ok);color:var(--ok)}.q button.w{background:var(--redBg);border-color:var(--red);color:var(--red)}
+.q button,.opt{min-height:44px;height:auto;padding-block:6px;font-weight:500;text-align:left}
+.chs{display:flex;flex-wrap:wrap;gap:8px}.ch{flex-direction:column;gap:0;padding:8px 10px;min-width:96px}.ch svg{width:84px;height:100px}.ch.on{border:2px solid var(--lead);background:var(--tint)}.ch b{font-size:17px}
+.chd line{stroke:var(--soft);stroke-width:1}.chd circle{fill:var(--lead)}.chd text{fill:var(--ink);font:700 9px "Be Vietnam Pro",sans-serif;text-anchor:middle}.chd .f{fill:var(--onlead)}.chd .bad circle{fill:var(--red)}.chd .nut{stroke:var(--ink);stroke-width:4}
+</style>
+<style>
+.neck{overflow-x:auto;border-radius:12px;background:#3a2117;scrollbar-width:thin}.neck svg{display:block;min-width:820px;width:100%}
+.neck .fr{stroke:#c9c2b4;stroke-width:2.5}.neck .st{stroke:#e9e4d8}.neck .in{fill:#d8d0bf;opacity:.55}.neck .nm{fill:#e9dccb;font:500 11px "Be Vietnam Pro",sans-serif;text-anchor:middle}
+.neck .d{cursor:pointer}.neck .d circle{fill:#e9f3f3;stroke:#0b5f69;stroke-width:2}.neck .d text{fill:#0c2a2e;font:700 11px "Be Vietnam Pro",sans-serif;text-anchor:middle;pointer-events:none}
+.neck .d.root circle{fill:#ffd166;stroke:#7d5200}.neck .d.hit circle{fill:#4fd08c;stroke:#0c4a2c}.neck .d.bad circle{fill:#ff7460;stroke:#5d1206}.neck .d.next circle{fill:#ffd166;stroke:#fff;stroke-width:3}
+.neck .tap{fill:transparent;cursor:pointer}.neck .tap:hover{fill:#ffffff22}
+.ctl{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.ctl label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.seg{display:inline-flex;background:var(--tint);border-radius:13px;padding:4px;gap:2px;flex-wrap:wrap}.seg button{border:0;background:none;min-height:44px;color:var(--soft)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0003}
+input[type=range]{accent-color:var(--lead);width:150px;height:44px;margin:0}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}textarea{min-height:170px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;white-space:pre;overflow:auto}
+input[type=file]{max-width:100%;font:inherit;font-size:14px}input[type=file]::file-selector-button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-right:10px}
+</style>
+<style>
+.mic{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.mic.live{background:var(--okBg)}.mic .lvl{flex:1 1 120px;height:10px;background:var(--card);border-radius:5px;overflow:hidden}.mic .lvl i{display:block;height:100%;width:0;background:var(--ok)}
+.mic .now{font-weight:800;font-size:22px;min-width:3.4em;text-align:center}.mic select{max-width:220px}
+.note{background:var(--warnBg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:15px;flex:1 1 100%}
+.score{overflow-x:auto}.score svg{display:block}.score .ln{stroke:var(--soft);stroke-width:1;opacity:.55}.score .bl{stroke:var(--ink);stroke-width:1.2}
+.score .tx{fill:var(--ink);font:700 13px "Be Vietnam Pro",sans-serif;text-anchor:middle}.score .bg{fill:var(--card)}.score .sm{font-size:11px;font-weight:500;fill:var(--soft)}
+.score .h{fill:var(--ink);stroke:var(--ink)}.score .o{fill:var(--card);stroke:var(--ink);stroke-width:1.8}.score .s{stroke:var(--ink);stroke-width:1.5;fill:none}.score .cf{font:36px "Noto Music","Noto Sans Symbols2","Segoe UI Symbol",serif;fill:var(--ink)}
+.score g.n{cursor:pointer;color:var(--ink)}.score g.n.cur .hl{fill:var(--pick);opacity:.55}.score .hl{fill:transparent}
+.score g.ok .h,.score g.ok .tx{fill:var(--ok);stroke:var(--ok)}.score g.ok .tx,.score g.bad .tx{stroke:none}.score g.ok .hl{fill:var(--okBg)}.score g.bad .h,.score g.bad .tx{fill:var(--red);stroke:var(--red)}.score g.bad .hl{fill:var(--redBg)}.score g.ok .bg{fill:var(--okBg)}.score g.bad .bg{fill:var(--redBg)}.score g.miss{opacity:.45}.score g.miss .hl{fill:var(--redBg)}.score g.late .hl{fill:var(--warnBg)}
+.say{min-height:30px;font-weight:700;margin:10px 0}.say.bad{color:var(--red)}.say.ok{color:var(--ok)}
+.rep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}@media(max-width:620px){.rep{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:72px;line-height:1;font-weight:800;color:var(--lead)}.bars{display:grid;gap:8px;margin-top:12px;font-size:14px}.bars i{display:block;height:8px;border-radius:4px;background:var(--tint);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--lead)}
+.fix{display:grid;gap:10px;margin:0;padding:0;list-style:none}.fix li{border-radius:14px;padding:12px 14px;background:var(--redBg)}.fix li.t{background:var(--warnBg)}.fix li.g{background:var(--okBg)}.fix b{display:block}
+.pgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.pgr div{border:2px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-weight:800;font-size:clamp(15px,3.6vw,20px);background:var(--card)}.pgr .cur{border-color:#d99b00;background:var(--pick);color:#2b2000}.pgr .ok{background:var(--okBg);color:var(--ok)}.pgr .bad{background:var(--redBg);color:var(--red)}
+.sng{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.sng>a{display:block;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}.sng>a:hover{border-color:var(--lead)}.sng b{display:block;font-size:17px;line-height:1.25}.sng small{color:var(--soft);font-size:14px;display:block}.sng .v{font-weight:700;color:var(--lead);font-size:15px;margin-top:8px}
+.lks{display:flex;flex-wrap:wrap;gap:8px}.more{border-top:1px solid var(--line);padding:10px 0}.more summary{cursor:pointer;min-height:36px;font-weight:700}.more .lks{margin-top:8px}
+.gauge{display:block;width:100%;max-width:560px;margin:0 auto}.strs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px}.strs button{flex-direction:column;gap:0;min-height:62px;padding:4px;font-size:20px}.strs small{font-size:13px;font-weight:500;color:var(--soft)}.strs .ok{background:var(--okBg);border-color:var(--ok);color:var(--ok)}.strs .on{border:2px solid var(--lead)}
+.tn{text-align:center}.tn .n{font-size:84px;line-height:1;font-weight:800}.tn .n.ok{color:var(--ok)}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:14px;display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}footer label{display:flex;align-items:center;gap:8px}
+</style>
+<footer><label for="tone">Tiếng đàn mẫu <select id="tone"><option value="clean">Clean</option><option value="drive">Overdrive</option></select></label><label for="vol">Âm lượng <input type="range" id="vol" min="0" max="1" step=".05" value=".8"></label><span id="sync">Tiến độ đang lưu trên trình duyệt này.</span></footer>
+</div>
+<script src="audio.js"></script><script src="theory.js"></script><script src="songs.js"></script><script src="app.js"></script>
+</body>
+</html>
