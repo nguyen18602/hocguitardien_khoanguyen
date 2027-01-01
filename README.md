@@ -8,7 +8,7 @@ Mở web: https://nguyen18602.github.io/hocguitardien_khoanguyen/
 - Cần đàn tương tác, từ điển hợp âm, trò tìm nốt và nghe quãng
 - 17 bài tập và 11 bản nhạc công cộng có khuông nhạc kèm tab
 - Chấm cao độ và nhịp qua micro hoặc file ghi âm
-- 27 vòng hợp âm K-pop, US-UK, V-pop, kèm đường dẫn tới sheet công khai
+- 79 vòng hợp âm K-pop, US-UK, V-pop, kèm đường dẫn tới sheet công khai
 - Lên dây: chuẩn, Drop D, hạ nửa cung, DADGAD
 
 ## Chạy trên máy
