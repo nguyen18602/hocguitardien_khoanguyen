@@ -23,6 +23,19 @@ function pluck(midi,sr,sec=2.4){
   return o;
 }
 
+/* Dây đàn điện để nghe mẫu: tắt hai giai đoạn, hơi lệch hài âm như dây thép thật, ngân dài */
+function gstring(midi,sr,sec=4.5){
+  const n=Math.floor(sr*sec),o=new Float32Array(n),f=midiHz(midi),H=Math.min(16,Math.floor(6500/f)),pp=.17+(midi%3)*.012;let pk=0;
+  for(let h=1;h<=H;h++){
+    const fh=f*h*Math.sqrt(1+.00006*h*h),w=2*Math.PI*fh/sr,c=Math.cos(w),s=Math.sin(w),a=Math.abs(Math.sin(h*Math.PI*pp))/h*(fh>2800?2800/fh:1),d1=Math.exp(-(3+h*.9)/sr),d2=Math.exp(-(.42+h*.2+(midi-40)*.014)/sr);
+    let x=Math.cos(h*1.7),y=Math.sin(h*1.7),e1=a*.45,e2=a*.55;
+    for(let i=0;i<n;i++){o[i]+=y*(e1+e2);const t=x*c-y*s;y=x*s+y*c;x=t;e1*=d1;e2*=d2}
+  }
+  const q=Math.floor(sr*.004);for(let i=0;i<q*3;i++){if(i<q)o[i]*=i/q;o[i]+=(Math.random()-.5)*.12*(1-i/(q*3))}
+  for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));for(let i=0;i<n;i++)o[i]=o[i]/pk*.85*Math.min(1,(n-i)/(sr*.3));
+  return o;
+}
+
 /* Cao độ một khung: NSDF (McLeod). Trả về {m: midi lẻ, c: độ rõ 0..1} */
 function pitch(buf,sr){
   const D=sr>30000?2:1,n=Math.floor(buf.length/D),x=new Float32Array(n);
@@ -136,4 +149,4 @@ function checkChord(db,sr,fr,tune=TUNE){
   const cov=[...need].filter(p=>have.has(p)).length/need.size;
   return{str,fix,cov,ok:cov===1&&!fix.length&&str.filter(x=>!x.ok).length<=1};
 }
-if(typeof module!=='undefined')module.exports={TUNE,pluck,pitch,Ear,scan,align,grade,checkChord,midiHz,hzMidi,nfull};
+if(typeof module!=='undefined')module.exports={TUNE,pluck,gstring,pitch,Ear,scan,align,grade,checkChord,midiHz,hzMidi,nfull};
