@@ -39,7 +39,19 @@ const EX=[
 {id:'sweep-am',g:'Kỹ thuật',lv:7,t:'Rải Am năm dây',n:'Nhả từng ngón ngay sau khi nốt kêu',bpm:60,ts:4,s:'5-12:.5 4-14 3-14 2-13 1-12 2-13 3-14 4-14 5-12 4-14 3-14 2-13 1-12 2-13 3-14 4-14 5-12:4'},
 {id:'triad-doi',g:'Hợp âm',lv:7,t:'Hợp âm ba dây: C Am F G',n:'Tay ở phím 3 tới 7, rải từng nốt',bpm:65,ts:4,s:'3-5:.5 2-5 1-3 2-5 3-5 2-5 1-3 2-5 3-5 2-5 1-5 2-5 3-5 2-5 1-5 2-5 3-5 2-6 1-5 2-6 3-5 2-6 1-5 2-6 3-7 2-8 1-7 2-8 3-7 2-8 1-7:1'},
 {id:'riff-moi',g:'Riff',lv:7,t:'Riff E có khoảng lặng',n:'Lặp ba lần, lần bốn đổi đuôi',bpm:90,ts:4,s:'6-0:.5 6-0 6-3 r 6-0 6-5 6-3:1 6-0:.5 6-0 6-3 r 6-0 6-5 6-3:1 6-0:.5 6-0 6-3 r 6-0 6-5 6-3:1 6-0:.5 6-0 5-2 5-0 6-3 6-0:1.5'},
-{id:'quang-3-doi',g:'Cần đàn',lv:9,t:'Quãng 3 đôi ở C trưởng',n:'Giai điệu và bè trên hai dây',bpm:60,ts:4,s:'[2-1 1-0]:1 [2-3 1-1] [2-5 1-3] [2-6 1-5] [2-8 1-7] [2-10 1-8] [2-12 1-10] [2-13 1-12] [2-12 1-10] [2-10 1-8] [2-8 1-7] [2-6 1-5] [2-5 1-3] [2-3 1-1] [2-1 1-0]:2'}
+{id:'quang-3-doi',g:'Cần đàn',lv:9,t:'Quãng 3 đôi ở C trưởng',n:'Giai điệu và bè trên hai dây',bpm:60,ts:4,s:'[2-1 1-0]:1 [2-3 1-1] [2-5 1-3] [2-6 1-5] [2-8 1-7] [2-10 1-8] [2-12 1-10] [2-13 1-12] [2-12 1-10] [2-10 1-8] [2-8 1-7] [2-6 1-5] [2-5 1-3] [2-3 1-1] [2-1 1-0]:2'},
+{id:'pick-doi-day',g:'Guitar điện từ số 0',lv:10,t:'Pick đổi dây',n:'Dây buông, xuống lên đều, tập tay phải riêng',bpm:60,ts:4,s:'4-0:.5 4-0 3-0 3-0 4-0 4-0 3-0 3-0 3-0 3-0 2-0 2-0 3-0 3-0 2-0 2-0 4-0 3-0 4-0 3-0 3-0 2-0 3-0 2-0 2-0 1-0 2-0 1-0 3-0:2'},
+{id:'down-8',g:'Guitar điện từ số 0',lv:10,t:'Toàn xuống trên dây 6',n:'Chặn tay sát ngựa, tám tiếng đều nhau',bpm:80,ts:4,s:'6-0:.5 6-0 6-0 6-0 6-0 6-0 6-0 6-0 6-3 6-3 6-3 6-3 6-5 6-5 6-5 6-5 6-0 6-0 6-0 6-0 6-0 6-0 6-0 6-0 6-5 6-5 6-3 6-3 6-0:2'},
+{id:'ham-dau',g:'Guitar điện từ số 0',lv:10,t:'Hammer-on đầu tiên',n:'Gảy phím 5, gõ ngón vào phím 7',bpm:60,ts:4,s:'3-5:.5 3-7:1.5 3-5:.5 3-7:1.5 4-5:.5 4-7:1.5 4-5:.5 4-7:1.5 2-5:.5 2-8:1.5 2-5:.5 2-8:1.5 3-7:.5 3-5:1.5 4-7:2'},
+{id:'slide-dau',g:'Guitar điện từ số 0',lv:10,t:'Slide đầu tiên',n:'Gảy một lần rồi trượt, mắt nhìn phím đích',bpm:60,ts:4,s:'3-5:1 3-7:1 3-7:1 3-5:1 3-7:1 3-9:1 3-9:1 3-7:1 2-5:1 2-8:1 2-10:2 3-9:1 3-7:1 3-5:2'},
+{id:'swing-blues',g:'Khởi động',lv:1,t:'Swing trên hai dây',n:'Dài ngắn, dài ngắn',bpm:80,ts:4,s:'5-0:.667 5-0:.333 5-4:.667 5-4:.333 4-2:.667 4-2:.333 4-4:.667 4-4:.333 4-5:.667 4-5:.333 4-4:.667 4-4:.333 4-2:.667 4-2:.333 5-4:.667 5-4:.333 5-0:4'},
+{id:'blues-hinh',g:'Âm giai',lv:3,t:'A blues, hình 1',n:'Lướt qua nốt Eb, đừng dừng',bpm:65,ts:4,s:run('6-5 6-8 5-5 5-6 5-7 4-5 4-7 3-5 3-7 3-8 2-5 2-8 1-5 1-8',.5)},
+{id:'rai-am7',g:'Hợp âm',lv:4,t:'Rải Am7 quanh phím 5',n:'Nhấc từng ngón, nốt không chồng nhau',bpm:60,ts:4,s:run('6-5 6-8 5-7 4-5 4-7 3-5 2-5 2-8 1-5 1-8',.5)},
+{id:'bao-vay',g:'Solo',lv:4,t:'Bao vây nốt đích',n:'Trên, dưới, rồi tới nốt của hợp âm C',bpm:60,ts:4,s:'4-3:.5 4-1 4-2:1 3-2:.5 4-4 3-0:1 2-3:.5 2-0 2-1:1 1-1:.5 2-4 1-0:1 2-3:.5 2-0 2-1:1 3-2:.5 4-4 3-0:1 4-3:.5 4-1 4-2:1 5-3:1'},
+{id:'quang-4',g:'Ngũ cung nâng cao',lv:11,t:'Khối quãng 4 trên D Dorian',n:'Chặn một ngón, tiếng clean',bpm:60,ts:4,s:'[5-5 4-5 3-5]:1 [5-7 4-7 3-7] [5-10 4-10 3-10]:2 [5-7 4-7 3-7]:1 [5-5 4-5 3-5] [5-5 4-5 3-5]:2'},
+{id:'giam-nua-mot',g:'Âm giai',lv:11,t:'Giảm nửa cung, một cung trên G',n:'Cùng một hình trượt lên mỗi 3 phím',bpm:60,ts:4,s:'4-5:.5 4-6 4-8 4-9 3-6 3-7 3-9 3-10 3-9 3-7 3-6 4-9 4-8 4-6 4-5:1 4-5:4'},
+{id:'phrygian-dom',g:'Âm giai',lv:11,t:'E Phrygian dominant thế mở',n:'Nghe rõ bước F lên G#',bpm:65,ts:4,s:run('6-0 6-1 6-4 5-0 5-2 5-3 4-0 4-2 4-3 3-1 3-2 2-0 2-1 2-3 1-0',.5)},
+{id:'hai-be',g:'Kỹ thuật',lv:11,t:'Hai bè ngược chiều',n:'Hybrid picking: pick đánh bass, ngón đánh trên',bpm:55,ts:4,s:'[5-3 2-1]:2 [5-2 2-3]:2 [5-0 1-0]:2 [6-3 1-1]:2 [5-0 1-0]:2 [5-2 2-3]:2 [5-3 2-1]:4'}
 ];
 /* Giai điệu đã thuộc phạm vi công cộng: có đủ sheet + tab, bản rút gọn soạn riêng cho trang này */
 const PD=[

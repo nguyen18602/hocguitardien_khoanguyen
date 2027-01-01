@@ -4,9 +4,9 @@ Web tự học guitar điện bằng tiếng Việt, chạy hoàn toàn trong tr
 
 Mở web: https://nguyen18602.github.io/hocguitardien_khoanguyen/
 
-- 65 bài nhạc lý: nền tảng, hòa âm, ngũ cung, guitar điện, sáng tác, hát
+- 105 bài học chia 13 chặng, từ số 0 tới bậc thầy, có hình tương tác
 - Cần đàn tương tác, từ điển hợp âm, trò tìm nốt và nghe quãng
-- 34 bài tập và 11 bản nhạc công cộng có khuông nhạc kèm tab
+- 46 bài tập và 11 bản nhạc công cộng có khuông nhạc kèm tab
 - Chấm cao độ và nhịp qua micro hoặc file ghi âm
 - 79 vòng hợp âm K-pop, US-UK, V-pop, kèm đường dẫn tới sheet công khai
 - Phòng sáng tác: ghép hợp âm, nghe thử, ghi lời
@@ -30,6 +30,8 @@ Mở http://localhost:8000. Micro chỉ hoạt động trên `https` hoặc `loc
 | `theory.js` | Nội dung các bài nhạc lý |
 | `songs.js` | Bài tập, bài hát, hợp âm, bộ đọc tab dán vào |
 | `theory2.js` | Nhạc lý nâng cao |
+| `theory3.js` | Guitar điện từ số 0, phần bậc thầy, lộ trình 13 chặng |
+| `visual.js` | Hình minh hoạ, phím piano, ampli mô phỏng |
 | `tools.js` | Dữ liệu phòng sáng tác và luyện hát |
 | `app.js` | Điều hướng, trình luyện tập, báo cáo lỗi |
 
