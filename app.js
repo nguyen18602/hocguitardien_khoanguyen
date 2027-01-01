@@ -32,18 +32,23 @@ const mark=k=>{const d=today();S.days[d]={...S.days[d],[k]:1};save()};
 function streak(){let n=0;const d=new Date();const key=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(!S.days[key(d)])d.setDate(d.getDate()-1);while(S.days[key(d)]){n++;d.setDate(d.getDate()-1)}$('#streak').textContent=n;return n}
 
 /* ---------- Phát âm ---------- */
-let ac=null,bus=null,drive=null;const cache={},nodes=new Set();
+let ac=null,bus=null,drive=null,wall=null;const cache={},nodes=new Set();
 function audio(){
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
     bus=ac.createGain();const c=ac.createDynamicsCompressor();bus.connect(c).connect(ac.destination);
     drive=ac.createGain();drive.gain.value=5;const w=ac.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++)k[i]=Math.tanh((i/512-1)*3.2);w.curve=k;w.oversample='2x';
-    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;const g=ac.createGain();g.gain.value=.38;drive.connect(w).connect(lp).connect(g).connect(bus)}
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;const g=ac.createGain();g.gain.value=.38;drive.connect(w).connect(lp).connect(g).connect(bus);
+    // Tường guitar: hai ampli trái phải, khác màu mỗi bên là một lượt đánh riêng như thu đúp
+    wall=ac.createGain();wall.two=[];const cv=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1024-1;cv[i]=Math.tanh(x*9+.25)-Math.tanh(.25)}
+    [[-.8,760,4300,7],[.8,1050,5000,5.5]].forEach(([pn,mid,top,gn])=>{const F=(type,f,G=0,Q=.7)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.gain.value=G;b.Q.value=Q;return b},i=ac.createGain(),sh=ac.createWaveShaper(),one=ac.createGain(),o=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+      i.gain.value=gn/9;sh.curve=cv;sh.oversample='4x';wall.two.push(one);wall.connect(one);o.gain.value=.3;if(p.pan)p.pan.value=pn;
+      one.connect(F('highpass',85)).connect(F('peaking',mid,4,.8)).connect(i).connect(sh).connect(F('highpass',95)).connect(F('peaking',150,3,.9)).connect(F('peaking',2600,4,.9)).connect(F('lowpass',top)).connect(F('lowpass',top*1.15)).connect(o).connect(p).connect(bus)})}
   if(ac.state!=='running')ac.resume();bus.gain.value=L.vol;return ac;
 }
-function tone(m,t=0,d=1.6,g=.5){
+function tone(m,t=0,d=1.6,g=.5,out,rate=1){
   audio();const k=Math.round(m);if(!cache[k]){const x=pluck(k,ac.sampleRate);cache[k]=ac.createBuffer(1,x.length,ac.sampleRate);cache[k].copyToChannel(x,0)}
-  const s=ac.createBufferSource(),v=ac.createGain(),at=Math.max(ac.currentTime,t||0);s.buffer=cache[k];v.gain.setValueAtTime(g,at);v.gain.setValueAtTime(g,at+d);v.gain.linearRampToValueAtTime(0,at+d+.08);
-  s.connect(v).connect(L.tone==='drive'?drive:bus);s.start(at);s.stop(at+d+.1);nodes.add(s);s.onended=()=>nodes.delete(s);
+  const s=ac.createBufferSource(),v=ac.createGain(),at=Math.max(ac.currentTime,t||0);s.buffer=cache[k];s.playbackRate.value=rate;v.gain.setValueAtTime(g,at);v.gain.setValueAtTime(g,at+d);v.gain.linearRampToValueAtTime(0,at+d+.08);
+  s.connect(v).connect(out||(L.tone==='big'?wall:L.tone==='drive'?drive:bus));s.start(at);s.stop(at+d+.1);nodes.add(s);s.onended=()=>nodes.delete(s);
 }
 function click(t,hi){audio();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?2600:1900;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);o.connect(g).connect(bus);o.start(t);o.stop(t+.04);nodes.add(o);o.onended=()=>nodes.delete(o)}
 const hush=()=>{nodes.forEach(n=>{try{n.stop()}catch{}});nodes.clear()};
@@ -54,15 +59,16 @@ let nz=null;
 function noise(t,d,f,g,type='bandpass'){audio();if(!nz){nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=nz.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
   const s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain();s.buffer=nz;b.type=type;b.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(v).connect(bus);s.start(t,Math.random()*.5);s.stop(t+d+.02);nodes.add(s);s.onended=()=>nodes.delete(s)}
 function kick(t){const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);v.gain.setValueAtTime(.55,t);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v).connect(bus);o.start(t);o.stop(t+.22);nodes.add(o);o.onended=()=>nodes.delete(o)}
-function playBar(c,t,sp,pat,band){
-  const h=chord(c),K=pat.split(' '),st=4*sp/K.length,N=K.length,low=[6,5,4,3,2,1].find(s=>h.fr[s-1]>=0),m=s=>TUNE[s-1]+h.fr[s-1];
+function playBar(c,t,sp,pat,band,big,bar=0){
+  const h=chord(c),K=pat.split(' '),st=4*sp/K.length,N=K.length,low=[6,5,4,3,2,1].find(s=>h.fr[s-1]>=0),m=s=>TUNE[s-1]+h.fr[s-1],P5=big&&chord(/^[A-G][#b]?/.exec(c)[0]+'5'),pw=P5&&[6,5,4,3].filter(s=>P5.fr[s-1]>=0).map(s=>TUNE[s-1]+P5.fr[s-1]),to=big?bus:undefined;
   K.forEach((k,i)=>{const at=t+i*st,ac1=i%(N/4)===0?1:.78;if(k==='-')return;let e=i+1;while(e<N&&(K[e]==='-'))e++;const d=(e-i)*st;
-    if(k==='D'||k==='U'){let L=[6,5,4,3,2,1].filter(s=>h.fr[s-1]>=0);if(k==='U')L=L.slice(-4).reverse();L.forEach((s,j)=>tone(m(s),at+j*(k==='D'?.011:.008),Math.max(.1,d*.96),(k==='D'?.27:.2)*ac1))}
+    if(big&&(k==='D'||k==='P'))wall.two.forEach((w,z)=>{const late=z?.004+Math.random()*.012:Math.random()*.004;pw.forEach((x,j)=>tone(x,at+late+j*.007,k==='P'?.08:Math.max(.1,d*(i%(N/4)===0||d>st?.99:.8)),.5*(ac1<1?.82:1),w,z?1.0022:.9985))});
+    if(k==='D'||k==='U'){let L=[6,5,4,3,2,1].filter(s=>h.fr[s-1]>=0);if(k==='U')L=L.slice(-4).reverse();L.forEach((s,j)=>tone(m(s),at+j*(k==='D'?.011:.008),Math.max(.1,d*.96),(k==='D'?.27:.2)*ac1*(big?.5:1),to))}
     else if(k==='x')noise(at,.05,1500,.22);
-    else if(k==='P')[low,low-1].filter(s=>s>0&&h.fr[s-1]>=0).forEach(s=>tone(m(s),at,.07,.34));
-    else{let s=k==='B'?low:+k;while(s<low&&h.fr[s-1]<0)s++;tone(m(s),at,Math.max(.3,t+4*sp-at-.03),k==='B'?.46:.36)}});
-  if(band){const tr=N===12;for(let b=0;b<4;b++){const q=t+b*sp;(b%2?noise(q,.13,1900,.32,'highpass'):kick(q));noise(q,.035,8000,.1,'highpass');noise(q+sp*(tr?2/3:.5),.03,8000,.07,'highpass')}
-    const r=mod(m(low)-28,12)+28;tone(r,t,sp*1.9,.42);tone(r,t+2*sp,sp*1.9,.38)}
+    else if(k==='P'){if(!big)[low,low-1].filter(s=>s>0&&h.fr[s-1]>=0).forEach(s=>tone(m(s),at,.07,.34))}
+    else{let s=k==='B'?low:+k;while(s<low&&h.fr[s-1]<0)s++;tone(m(s),at,Math.max(.3,t+4*sp-at-.03),k==='B'?.46:.36,to)}});
+  if(band){const tr=N===12;for(let b=0;b<4;b++){const q=t+b*sp;(b%2?noise(q,.13,1900,.32,'highpass'):kick(q));if(big){if(b%2){noise(q,.22,900,.5);noise(q,.2,3200,.28,'highpass')}else{kick(q);if(b===2)kick(q+sp*(tr?2/3:.5))}if(!b&&bar%4===0)noise(q,1.5,5200,.3,'highpass');noise(q,.2,7000,.14,'highpass')}noise(q,.035,8000,.1,'highpass');noise(q+sp*(tr?2/3:.5),.03,8000,.07,'highpass')}
+    const r=mod(m(low)-28,12)+28;if(big)for(let b=0;b<8;b++)tone(r,t+(tr?Math.floor(b/2)*sp+(b%2)*sp*2/3:b*sp/2),sp*.48,.4,bus);else{tone(r,t,sp*1.9,.42,bus);tone(r,t+2*sp,sp*1.9,.38,bus)}}
 }
 /* ---------- Micro ---------- */
 const M={on:false,subs:new Set(),err:''};let raf=0;
@@ -260,7 +266,7 @@ function openChords(s){
   app.innerHTML=`<a class="btn back" href="#songs">${ic('back')}Bài hát</a><div class="ttl"><h2>${esc(s.t)}</h2><p>${esc([s.o,s.a,s.y].filter(Boolean).join(', '))}${s.capo?'. Kẹp capo phím '+s.capo+' để khớp bản thu':''}</p></div>
   ${s.p.length>1?`<div class="seg" style="margin-bottom:12px">${s.p.map((x,i)=>`<button data-a="sec" data-i="${i}" class="${i?'':'on'}">${esc(x[0])}</button>`).join('')}</div>`:''}
   <div class="pgr" id="pgr"></div><div class="chs" id="chs"></div><p class="say" id="say" aria-live="polite"></p>
-  <div class="card box demo"><h3>Nghe mình đàn mẫu</h3><div class="steps3"><button data-a="dm" data-k="ch">${ic('play')}<span>1. Từng hợp âm<small>Gảy từng dây rồi quạt</small></span></button><button data-a="dm" data-k="rh">${ic('play')}<span>2. Tay phải<small>Một hợp âm, chậm</small></span></button><button class="pri" data-a="dm" data-k="all">${ic('play')}<span>3. Cả vòng<small>Lặp tới khi bấm dừng</small></span></button></div>
+  <div class="card box demo"><h3>Nghe mình đàn mẫu</h3><div class="steps3"><button data-a="dm" data-k="ch">${ic('play')}<span>1. Từng hợp âm<small>Gảy từng dây rồi quạt</small></span></button><button data-a="dm" data-k="rh">${ic('play')}<span>2. Tay phải<small>Một hợp âm, chậm</small></span></button><button class="pri" data-a="dm" data-k="all">${ic('play')}<span>3. Cả vòng<small>Lặp tới khi bấm dừng</small></span></button><button class="hot" data-a="dm" data-k="big">${ic('play')}<span>4. Điệp khúc mạnh<small>Guitar dày, trống dồn</small></span></button></div>
   <div class="ctl" style="margin:14px 0 8px"><label for="pat">Kiểu tay phải<select id="pat">${Object.entries(PAT).map(([k,v])=>`<option value="${k}"${k===R.pat?' selected':''}>${v[0]}</option>`).join('')}</select></label><label for="band" class="ck"><span><input type="checkbox" id="band"${L.band===false?'':' checked'}> Kèm trống và bass</span></label><button data-a="st">${ic('stop')}Dừng</button></div><div class="pt" id="pt"></div><p class="sm soft" style="margin-top:8px">↓ quạt xuống, ↑ quạt lên, × câm dây, P chặn tay, B dây bass, số là dây cần gảy.</p></div><div class="box">${micBar('')}</div>
   <div class="ctl"><div class="seg" role="group" aria-label="Chế độ">${[['listen','Nghe mẫu'],['wait','Kiểm từng hợp âm'],['tempo','Đệm theo nhịp']].map(m=>`<button data-a="mode" data-m="${m[0]}" class="${R.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div><label for="bpm"><span>Tốc độ: <b id="bpmo">${R.bpm}</b> BPM</span><input type="range" id="bpm" min="40" max="180" value="${R.bpm}"></label><button class="pri" id="go" data-a="go">${ic('play')}Bắt đầu</button><button data-a="ex">${ic('play')}Nghe mẫu</button></div>
   <div id="rep"></div>
@@ -284,16 +290,20 @@ async function goCh(){
       if(r.ok){pg(k,'ok');first=true;k++;if(k===A.length)return fin();curCh(k);say(c+' sạch. Tiếp: '+A[k],'ok')}else{first=false;say(c+': '+(chSay(r,c)||'chưa đủ nốt, gảy lại chậm hơn')+'.','bad');app.querySelectorAll('#chs .ch.on svg').forEach(e=>e.outerHTML=diagram(chord(c),[...r.fix.map(x=>x.s),...r.str.filter(x=>!x.ok).map(x=>x.s)]))}};
     M.subs.add(R.f);return}
   const sp=60/R.bpm,S0=ac.currentTime+.25,base=S0+(R.mode==='tempo'?4*sp:0);if(R.mode==='tempo')for(let b=0;b<4;b++)click(S0+b*sp,b===0);
-  let sch=0;const feed=()=>{while(base+sch*4*sp<ac.currentTime+.6&&(R.mode==='listen'||sch<A.length)){const t=base+sch*4*sp,c=A[sch%A.length];if(R.mode==='listen')playBar(c,t,sp,pt,band);if(!band)for(let b=0;b<4;b++)click(t+b*sp,b===0);sch++}};feed();
+  let sch=0;const feed=()=>{while(base+sch*4*sp<ac.currentTime+.6&&(R.mode==='listen'||sch<A.length)){const t=base+sch*4*sp,c=A[sch%A.length];if(R.mode==='listen')playBar(c,t,sp,pt,band,R.big||L.tone==='big',sch);if(!band)for(let b=0;b<4;b++)click(t+b*sp,b===0);sch++}};feed();
   let cur=-1,ck=-1;const tick=()=>{if(!R.run)return;feed();const x=(ac.currentTime-base)/sp/4,i=Math.floor(x);if(x>=0)curPt(Math.floor((x-i)*nS));if(i!==cur&&(R.mode==='listen'||i<A.length)){cur=i;if(i>=0){curCh(i%A.length);if(R.mode==='listen')say('Đang đánh '+A[i%A.length]+', sắp tới '+A[(i+1)%A.length])}}
     if(R.mode==='tempo'){const j=Math.floor((ac.currentTime-base-.45-(S.lat||.05))/sp/4);if(j>ck&&j<A.length&&j>=0){ck=j;const r=snap(A[j]);log.push({c:A[j],r});pg(j,r.ok?'ok':'bad',1)}}
     if(R.mode==='tempo'&&x>=A.length+.05){fin();return}R.raf=requestAnimationFrame(tick)};tick();
 }
 function demoCh(k){
-  if(k==='all'){stop();setMode('listen');return goCh()}
+  if(k==='big'){stop();const i=R.s.p.findIndex(x=>/Điệp khúc/.test(x[0]));if(i>=0&&i!==R.sec){R.sec=i;R.list=R.mk(i);app.querySelectorAll('[data-a=sec]').forEach((x,j)=>x.classList.toggle('on',j===i));paintPg()}
+    if(!/^big/.test(R.pat)){R.soft=R.pat;R.pat=PAT[R.pat][1].split(' ').length===12?'bigs':'big'}if(R.bpm<92){R.sbpm=R.bpm;R.bpm=92}R.big=true}
+  else if(R.big){R.big=false;if(R.soft)R.pat=R.soft;if(R.sbpm&&R.bpm===92)R.bpm=R.sbpm}
+  $('#pat').value=R.pat;$('#bpm').value=R.bpm;$('#bpmo').textContent=R.bpm;paintPat();
+  if(k==='all'||k==='big'){stop();setMode('listen');return goCh()}
   stop();audio();$('#rep').innerHTML='';const tok=R.dtok={},T=(f,ms)=>{const id=setTimeout(()=>{if(R.dtok===tok)f()},ms);R.tos=(R.tos||[]).concat(id)},t0=ac.currentTime+.15;
   if(k==='rh'){const c=R.list[0],sp=60/Math.min(R.bpm,60),K=PAT[R.pat][1],n=K.split(' ').length;curCh(0);say('Tay phải trên hợp âm '+c+', 4 ô ở '+Math.min(R.bpm,60)+' BPM. Nhìn ô sáng bên trên và đếm theo.');
-    for(let b=0;b<4;b++){playBar(c,t0+b*4*sp,sp,K,false);for(let q=0;q<4;q++)click(t0+(b*4+q)*sp,!q);for(let i=0;i<n;i++)T(()=>curPt(i),150+(b*4+i*4/n)*sp*1000)}T(()=>{curPt(-1);say('')},150+16*sp*1000);return}
+    for(let b=0;b<4;b++){playBar(c,t0+b*4*sp,sp,K,false,R.big||L.tone==='big',b);for(let q=0;q<4;q++)click(t0+(b*4+q)*sp,!q);for(let i=0;i<n;i++)T(()=>curPt(i),150+(b*4+i*4/n)*sp*1000)}T(()=>{curPt(-1);say('')},150+16*sp*1000);return}
   let t=0;[...new Set(R.list)].forEach(c=>{const h=chord(c),L2=[6,5,4,3,2,1].filter(s=>h.fr[s-1]>=0),i=R.list.indexOf(c);T(()=>{curCh(i);say(c+': '+L2.map(s=>'dây '+s+(h.fr[s-1]?' phím '+h.fr[s-1]:' buông')).join(', '))},150+t*1000);L2.forEach((s,j)=>tone(TUNE[s-1]+h.fr[s-1],t0+t+j*.38,.38*(L2.length-j)+.2,.42));t+=L2.length*.38+.25;strum(c,t0+t,1.5);t+=1.9});T(()=>{say('');app.querySelectorAll('#chs .on,#pgr .cur').forEach(e=>e.classList.remove('on','cur'))},150+t*1000);
 }
 const setMode=m=>{R.mode=m;app.querySelectorAll('[data-a=mode]').forEach(x=>x.classList.toggle('on',x.dataset.m===m));hint()};
