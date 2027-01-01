@@ -2,6 +2,8 @@
 
 Web tự học guitar điện bằng tiếng Việt, chạy hoàn toàn trong trình duyệt.
 
+Mở web: https://nguyen18602.github.io/hocguitardien_khoanguyen/
+
 - 29 bài nhạc lý từ cơ bản đến nâng cao
 - Cần đàn tương tác, từ điển hợp âm, trò tìm nốt và nghe quãng
 - 17 bài tập và 11 bản nhạc công cộng có khuông nhạc kèm tab
