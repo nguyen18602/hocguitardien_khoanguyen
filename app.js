@@ -1,6 +1,6 @@
 {
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',book:'M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z',neck:'M3 8h18M3 12h18M3 16h18M8 5v14M14 5v14M19 5v14',mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',song:'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z',tune:'M12 21v-7M7 3v7a5 5 0 0010 0V3',play:'M7 4l13 8-13 8z',stop:'M6 6h12v12H6z',back:'M15 5l-7 7 7 7',fire:'M12 3c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z'};
+const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',book:'M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z',neck:'M3 8h18M3 12h18M3 16h18M8 5v14M14 5v14M19 5v14',mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',song:'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z',tune:'M12 21v-7M7 3v7a5 5 0 0010 0V3',play:'M7 4l13 8-13 8z',stop:'M6 6h12v12H6z',back:'M15 5l-7 7 7 7',pen:'M4 20l4-1L20 7l-3-3L5 16zM14 6l3 3',voice:'M8 11a4 4 0 118 0v1a4 4 0 01-8 0zM12 16v5M8 21h8',fire:'M12 3c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 const PICK='<path d="M17 36C7 25 2 16 2 10 2 4 9 2 17 2s15 2 15 8c0 6-5 15-15 26z"/>';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -8,7 +8,7 @@ const ALL=[...EX,...PD];ALL.forEach(parse);
 
 /* ---------- Lưu tiến độ: trình duyệt + tài khoản ---------- */
 const blank=()=>({done:{},best:{},days:{},weak:{},imps:{},lat:null});
-let S=blank(),L={tone:'clean',vol:.8,dev:'',draft:''},ref=null,writing=false,dirty=false;
+let S=blank(),L={tone:'clean',vol:.8,dev:'',draft:'',skip:true,focus:'all',vr:null},ref=null,writing=false,dirty=false;
 const get=(k,f)=>{try{return{...f,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{return f}};
 S=get('gt1',S);L=get('gt1-set',L);
 const keepL=()=>{try{localStorage.setItem('gt1-set',JSON.stringify(L))}catch{}};
@@ -263,7 +263,7 @@ function openChords(s){
   stop();const mk=i=>s.p[i][1].split(/[\s|]+/).filter(Boolean);
   R={ch:true,s,sec:0,list:mk(0),run:false,mode:M.on?'wait':'listen',bpm:s.bpm||70,kind:'song',id:s.id,mk,pat:PDEF[s.id]||'ballad'};
   const lk=links(s.t,s.a||'',s.g||'u');
-  app.innerHTML=`<a class="btn back" href="#songs">${ic('back')}Bài hát</a><div class="ttl"><h2>${esc(s.t)}</h2><p>${esc([s.o,s.a,s.y].filter(Boolean).join(', '))}${s.capo?'. Kẹp capo phím '+s.capo+' để khớp bản thu':''}</p></div>
+  app.innerHTML=`<a class="btn back" href="#${s.back||'songs'}">${ic('back')}${s.back?'Phòng sáng tác':'Bài hát'}</a><div class="ttl"><h2>${esc(s.t)}</h2><p>${esc([s.o,s.a,s.y].filter(Boolean).join(', '))}${s.capo?'. Kẹp capo phím '+s.capo+' để khớp bản thu':''}</p></div>
   ${s.p.length>1?`<div class="seg" style="margin-bottom:12px">${s.p.map((x,i)=>`<button data-a="sec" data-i="${i}" class="${i?'':'on'}">${esc(x[0])}</button>`).join('')}</div>`:''}
   <div class="pgr" id="pgr"></div><div class="chs" id="chs"></div><p class="say" id="say" aria-live="polite"></p>
   <div class="card box demo"><h3>Nghe mình đàn mẫu</h3><div class="steps3"><button data-a="dm" data-k="ch">${ic('play')}<span>1. Từng hợp âm<small>Gảy từng dây rồi quạt</small></span></button><button data-a="dm" data-k="rh">${ic('play')}<span>2. Tay phải<small>Một hợp âm, chậm</small></span></button><button class="pri" data-a="dm" data-k="all">${ic('play')}<span>3. Cả vòng<small>Lặp tới khi bấm dừng</small></span></button><button class="hot" data-a="dm" data-k="big">${ic('play')}<span>4. Điệp khúc mạnh<small>Guitar dày, trống dồn</small></span></button></div>
@@ -315,23 +315,28 @@ function repCh(log){
 
 /* ---------- Các trang ---------- */
 const GT=`<svg class="gt" viewBox="0 0 1000 300" aria-hidden="true"><path d="M0 0" /><path d="M700 62C650 52 610 40 586 54c-16 10-4 30 18 36 22 5 30 14 30 30v60c0 16-8 26-28 32-20 7-26 24-10 34 26 16 70 0 110 4 60 6 110 26 170 18 62-8 92-58 92-116S944 46 890 36C826 24 760 74 700 62z" fill="#a51f13" transform="translate(6 10)"/><path d="M700 62C650 52 610 40 586 54c-16 10-4 30 18 36 22 5 30 14 30 30v60c0 16-8 26-28 32-20 7-26 24-10 34 26 16 70 0 110 4 60 6 110 26 170 18 62-8 92-58 92-116S944 46 890 36C826 24 760 74 700 62z" fill="#e23b2a"/><path d="M706 74c60 10 120-32 182-26 30 4 52 18 64 40-30-20-60-24-100-16-60 12-110 22-170 14-30-4-56-14-70-24 30-2 62 6 94 12z" fill="#f2705f"/><path d="M640 110c50 4 90-16 140-14 30 2 40 30 52 66 10 32 40 42 30 66-10 20-60 12-100 4-44-8-90-6-112-22-14-10-10-20-10-36z" fill="#f4f1e8"/><rect x="0" y="122" width="672" height="56" fill="#4b2a1c"/><rect x="0" y="122" width="672" height="6" fill="#6a3f2b"/>${[40,110,178,244,308,370,430,487,541,592,640].map(x=>`<rect x="${x}" y="122" width="3.5" height="56" fill="#d9d3c4"/>`).join('')}${[144,276,401,514].map(x=>`<circle cx="${x}" cy="150" r="6" fill="#e9e1cd"/>`).join('')}<circle cx="616" cy="138" r="5" fill="#e9e1cd"/><circle cx="616" cy="162" r="5" fill="#e9e1cd"/>${[692,748,800].map((x,i)=>`<rect x="${x}" y="116" width="20" height="68" rx="10" fill="#1c1c1c"/>${[0,1,2,3,4,5].map(k=>`<circle cx="${x+10}" cy="${126+k*9.6}" r="2.6" fill="#d8d8d8"/>`).join('')}`).join('')}<rect x="846" y="112" width="26" height="76" rx="4" fill="#cfd5d6"/><rect x="846" y="112" width="8" height="76" rx="4" fill="#f2f5f5"/>${[0,1,2,3,4,5].map(k=>`<line x1="0" x2="852" y1="${128+k*9}" y2="${126+k*9.6}" stroke="#f4f4ee" stroke-width="${1+k*.35}"/>`).join('')}${[[806,206],[838,222]].map(([x,y])=>`<circle cx="${x}" cy="${y+2}" r="11" fill="#b9b3a2"/><circle cx="${x}" cy="${y}" r="11" fill="#fffdf4"/><line x1="${x}" x2="${x+6}" y1="${y}" y2="${y-7}" stroke="#555" stroke-width="2"/>`).join('')}</svg>`;
-const nextLesson=()=>LESSONS.find(l=>!S.done[l.id])||LESSONS[LESSONS.length-1],lvNow=()=>nextLesson().lv;
+const FOCUS={all:['Theo thứ tự',null],pent:['Ngũ cung',[6]],elec:['Guitar điện',[7]],write:['Nhạc sĩ',[8]],sing:['Ca sĩ',[9]]};
+const open=l=>!S.done[l.id]&&!(L.skip&&l.lv<2),nextLesson=()=>LESSONS.find(l=>open(l)&&(FOCUS[L.focus]?.[1]||[l.lv]).includes(l.lv))||LESSONS.find(open)||LESSONS[LESSONS.length-1],lvNow=()=>nextLesson().lv;
 const weakTop=()=>Object.entries(S.weak).filter(([,w])=>w.n>=3&&w.e/w.n>=.25).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n).slice(0,12);
 const P={
 home(){
-  const d=S.days[today()]||{},l=nextLesson(),lv=lvNow(),ex=EX.filter(e=>e.lv<=lv).sort((a,b)=>(S.best[a.id]||0)-(S.best[b.id]||0))[0],cand=[...PD,...SONGS].filter(s=>s.lv<=lv),sg=cand.sort((a,b)=>(S.best[a.id]||0)-(S.best[b.id]||0)||a.lv-b.lv)[0],w=weakTop(),n=Object.keys(S.done).length;
-  app.innerHTML=`<section class="hero"><div class="tx"><h2>Cắm đàn vào, mình nghe và sửa cho bạn</h2><p>${LESSONS.length} bài nhạc lý, ${EX.length} bài tập, ${PD.length} bản nhạc có sheet kèm tab và ${SONGS.length} vòng hợp âm K-pop, US-UK, V-pop.</p><a class="btn" href="#l-${l.id}">${n?'Học tiếp: '+esc(l.t):'Bắt đầu bài 1'}</a></div>${GT}</section>
+  const d=S.days[today()]||{},l=nextLesson(),lv=lvNow(),ex=EX.filter(e=>e.lv<=Math.max(lv,L.skip?2:0)&&(!L.skip||e.lv>1)).sort((a,b)=>(S.best[a.id]||0)-(S.best[b.id]||0))[0],cand=L.skip?SONGS.filter(s=>s.me&&s.lv<=lv):[...PD,...SONGS].filter(s=>s.lv<=lv),sg=cand.sort((a,b)=>(S.best[a.id]||0)-(S.best[b.id]||0)||a.lv-b.lv)[0],w=weakTop(),n=Object.keys(S.done).length;
+  app.innerHTML=`<section class="hero"><div class="tx"><h2>Cắm đàn vào, mình nghe và sửa cho bạn</h2><p>${LESSONS.length} bài nhạc lý, ${EX.length} bài tập, ${SONGS.length} vòng hợp âm, phòng sáng tác và luyện hát.</p><a class="btn" href="#l-${l.id}">${n?'Học tiếp: '+esc(l.t):'Bắt đầu bài 1'}</a></div>${GT}</section>
   <div class="sec"><h3>Buổi tập hôm nay, khoảng 30 phút</h3></div><div class="steps">${[['tune','tuner','tune','Lên dây','3 phút'],['warm','p-'+ex.id,'mic',ex.t,'Khởi động, 7 phút'],['lesson','l-'+l.id,'book',l.t,'Nhạc lý, 10 phút'],['song',(PD.includes(sg)?'p-':'s-')+sg.id,'song',sg.t,(sg.a||'')+', 10 phút']].map(s=>`<a class="step${d[s[0]]?' done':''}" href="#${s[1]}">${ic(s[2])}<b>${esc(s[3])}</b><small>${d[s[0]]?'Xong hôm nay':esc(s[4])}</small></a>`).join('')}</div>
   <div class="two box"><div class="card"><h3>Chỗ tay hay sai</h3>${w.length?neck(w.map(([k,v])=>{const[s,f]=k.split('-').map(Number);return[s,f,undefined,v.e/v.n>.5?'bad':'']}),{cap:'Đỏ là sai hơn nửa số lần. Dữ liệu cộng dồn từ mọi lần chấm.'}):'<p class="soft">Sau vài lần được chấm, bản đồ các nốt hay sai của riêng bạn sẽ hiện ở đây, để biết nên tập đâu trước.</p>'}</div><div class="card"><h3>Tiến độ</h3><div class="nums"><div><b>${n}/${LESSONS.length}</b><span>bài nhạc lý</span></div><div><b>${Object.values(S.best).filter(x=>x>=80).length}</b><span>bài đạt từ 80 điểm</span></div><div><b>${Object.keys(S.days).length}</b><span>ngày đã tập</span></div></div></div></div>`;
 },
 theory(){
-  const nx=nextLesson().id;app.innerHTML=`<div class="ttl"><h2>Nhạc lý từ số 0 tới nâng cao</h2><p>Mỗi bài có phần nghe và nhìn trên cần đàn, lỗi hay gặp, câu hỏi kiểm tra và bài tập để đánh ngay.</p></div>`+LEVELS.map((t,i)=>{const l=LESSONS.filter(x=>x.lv===i);return`<section class="lv"><h3>${t}<small>${l.filter(x=>S.done[x.id]).length}/${l.length} bài</small></h3><div class="ls">${l.map(x=>`<a href="#l-${x.id}" class="${S.done[x.id]?'done':x.id===nx?'next':''}"><svg class="pk" viewBox="0 0 34 38" aria-label="${S.done[x.id]?'Đã xong':''}">${PICK}</svg><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></a>`).join('')}</div></section>`}).join('');
+  const nx=nextLesson().id,sec=(t,i)=>{const l=LESSONS.filter(x=>x.lv===i);return`<section class="lv" id="lv${i}"><h3>${t}<small>${l.filter(x=>S.done[x.id]).length}/${l.length} bài</small></h3><div class="ls">${l.map(x=>`<a href="#l-${x.id}" class="${S.done[x.id]?'done':x.id===nx?'next':''}"><svg class="pk" viewBox="0 0 34 38" aria-label="${S.done[x.id]?'Đã xong':''}">${PICK}</svg><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></a>`).join('')}</div></section>`};
+  const ord=L.skip?[2,3,4,5,6,7,8,9]:[0,1,2,3,4,5,6,7,8,9],f=FOCUS[L.focus]?.[1];if(f)ord.sort((x,y)=>f.includes(y)-f.includes(x)||x-y);
+  app.innerHTML=`<div class="ttl"><h2>Nhạc lý</h2><p>${LESSONS.length} bài. Mỗi bài có phần nghe và nhìn trên cần đàn, lỗi hay gặp, câu hỏi kiểm tra; phần lớn có bài tập để đánh ngay.</p></div>
+  <div class="ctl"><div class="seg" role="group" aria-label="Ưu tiên">${Object.entries(FOCUS).map(([k,v])=>`<button data-a="focus" data-v="${k}" class="${L.focus===k?'on':''}">${v[0]}</button>`).join('')}</div><label for="skip" class="ck"><span><input type="checkbox" id="skip"${L.skip?' checked':''}> Mình đã biết cơ bản</span></label></div>${ord.map(i=>sec(LEVELS[i],i)).join('')}${L.skip?`<details class="card"><summary style="cursor:pointer;font-weight:700">Ôn lại phần cơ bản (${LESSONS.filter(x=>x.lv<2).length} bài)</summary><div style="margin-top:14px">${sec(LEVELS[0],0)+sec(LEVELS[1],1)}</div></details>`:''}`;
 },
 lesson(id){
   const i=LESSONS.findIndex(l=>l.id===id),l=LESSONS[i];if(!l)return P.theory();const x=ALL.find(a=>a.id===l.x),nx=LESSONS[i+1];
   app.innerHTML=`<a class="btn back" href="#theory">${ic('back')}Nhạc lý</a><div class="ttl"><h2>${esc(l.t)}</h2><p>${LEVELS[l.lv]}. ${esc(l.s)}</p></div><div class="card" id="demo">${demo(l.d)}</div>
   <div class="card box"><ul class="pts">${l.b.map(b=>`<li><svg viewBox="0 0 34 38" aria-hidden="true">${PICK}</svg>${esc(b)}</li>`).join('')}</ul><div class="err"><b>Lỗi hay gặp.</b> ${esc(l.e)}</div></div>
   ${x?`<div class="card box row"><div style="flex:1 1 260px"><h3 style="margin-bottom:2px">Đánh thử: ${esc(x.t)}</h3><p class="sm soft">${esc(x.n)}</p></div><a class="btn pri" href="#p-${x.id}">${ic('mic')}Mở bài tập</a></div>`:''}
+  ${l.tool?`<div class="card box row"><div style="flex:1 1 260px"><h3 style="margin-bottom:2px">${l.tool==='studio'?'Viết ngay trong Phòng sáng tác':'Tập ngay ở trang Luyện hát'}</h3><p class="sm soft">${l.tool==='studio'?'Ghép hợp âm, nghe thử, ghi lời và lưu ý tưởng.':'Đo quãng giọng và kiểm tra cao độ bằng micro.'}</p></div><a class="btn pri" href="#${l.tool}">Mở</a></div>`:''}
   <div class="card box" id="quiz"><h3>Kiểm tra nhanh</h3>${l.q.map((q,k)=>`<div class="q" data-k="${k}"><p>${esc(q[0])}</p><div class="row">${q[1].map((o,j)=>`<button data-a="ans" data-k="${k}" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>
   <div class="row box"><button class="pri" data-a="fin" data-id="${l.id}">${S.done[l.id]?'Đã xong':'Đánh dấu đã học xong'}</button>${nx?`<a class="btn" href="#l-${nx.id}">Bài tiếp: ${esc(nx.t)}</a>`:''}</div>`;
   if(l.d.k==='ex')drawScore($('#demo .score'),ALL.find(a=>a.id===l.d.id),0,Math.min(7,ALL.find(a=>a.id===l.d.id).bars-1));
@@ -348,7 +353,7 @@ practice(){
   <div class="card"><h3>Để mình nghe chuẩn nhất</h3><ul class="pts"><li><svg viewBox="0 0 34 38">${PICK}</svg>Tốt nhất là cắm đàn qua audio interface rồi chọn nó ở thanh micro. Nếu không, để micro cách loa ampli 20 đến 30 cm.</li><li><svg viewBox="0 0 34 38">${PICK}</svg>Dùng tiếng clean, tắt reverb, delay và distortion khi chấm. Distortion làm hợp âm bị nhận sai.</li><li><svg viewBox="0 0 34 38">${PICK}</svg>Đeo tai nghe có dây khi đánh theo nhịp. Tai nghe Bluetooth trễ nhiều, cần cân độ trễ trước.</li></ul></div>`;paintMic();
 },
 songs(){
-  const f=SF,im=Object.entries(S.imps).filter(([,x])=>x&&!x.del),lvt=l=>LEVELS[l];
+  const f=SF,im=Object.entries(S.imps).filter(([,x])=>x&&!x.del&&!x.w),lvt=l=>LEVELS[l];
   app.innerHTML=`<div class="ttl"><h2>Bài hát</h2><p>Bản phạm vi công cộng có đủ sheet và tab để chấm từng nốt. Bài còn bản quyền có vòng hợp âm để đệm, kèm đường dẫn tới sheet công khai.</p></div>
   <div class="ctl"><div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['me','Playlist của bạn'],['pd','Có sheet và tab'],['k','K-pop'],['u','US-UK'],['v','V-pop'],['im','Dán tab']].map(x=>`<button data-a="sf" data-v="${x[0]}" class="${f===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
   ${f==='all'||f==='im'?`<div class="card" style="margin-bottom:20px"><h3>Dán tab hoặc hợp âm của bất kỳ bài nào</h3><p class="sm soft" style="margin-bottom:10px">Mở một trang công khai, chép phần tab 6 dòng hoặc lời có hợp âm, dán vào đây. Mình biến nó thành bài tập chấm được. Chỉ mình bạn thấy. Tab chữ không ghi trường độ nên nhịp là phỏng đoán theo khoảng cách.</p><label for="it" class="sm">Tên bài</label><input type="text" id="it" placeholder="Ví dụ: riff mở đầu" maxlength="80"><label for="ix" class="sm" style="display:block;margin-top:8px">Tab hoặc hợp âm</label><textarea id="ix" spellcheck="false" placeholder="e|-----------------|&#10;B|-----------------|&#10;G|-----------------|&#10;D|-------2---4-----|&#10;A|-2-----2---2-----|&#10;E|-0---0-----------|">${esc(L.draft)}</textarea><div class="row" style="margin-top:10px"><button class="pri" data-a="imp">Tạo bài tập</button><span class="sm" id="isay" aria-live="polite"></span></div>${im.length?`<div class="sng box">${im.map(([k,x])=>`<div class="row"><a class="btn" style="flex:1" href="#i-${esc(k)}">${esc(x.t)}</a><button data-a="idel" data-id="${esc(k)}" aria-label="Xoá ${esc(x.t)}">Xoá</button></div>`).join('')}</div>`:''}</div>`:''}
@@ -365,6 +370,57 @@ tuner(){
     $('#tns').textContent=g?`Dây ${s+1} chuẩn`:Math.abs(c)>100?`Dây ${s+1} còn lệch xa, vặn ${c<0?'căng lên':'chùng xuống'}`:`Dây ${s+1} ${c<0?'thấp':'cao'} ${Math.abs(Math.round(c))} cent, vặn ${c<0?'căng lên':'chùng xuống'}`;
     app.querySelectorAll('.strs .on').forEach(e=>e.classList.remove('on'));$('#ts'+(s+1)).classList.add('on');hold=g?hold+1:0;if(hold>25&&!okS.has(s)){okS.add(s);$('#ts'+(s+1)).classList.add('ok');if(okS.size===6){$('#tns').textContent='Cả sáu dây đã chuẩn';mark('tune')}}};page=f;M.subs.add(f);
 }};
+let W=null,vo=null;const wNew=()=>({t:'',k:0,m:'major',sec:0,p:[['Đoạn 1',[]],['Tiền điệp khúc',[]],['Điệp khúc',[]],['Bridge',[]]],ly:['','','',''],id:null});
+P.studio=()=>{
+  W=W||(()=>{try{return JSON.parse(L.w)}catch{return null}})()||{...wNew(),p:[['Đoạn 1',['C','Am','F','Fm']],['Tiền điệp khúc',[]],['Điệp khúc',['F','G','Em','Am']],['Bridge',[]]]};
+  const sv=Object.entries(S.imps).filter(([,x])=>x?.w&&!x.del);
+  app.innerHTML=`<div class="ttl"><h2>Phòng sáng tác</h2><p>Ghép hợp âm cho từng phần, nghe thử, ghi lời ngay bên dưới. Mỗi ô là một ô nhịp.</p></div>
+  <div class="ctl"><label for="wt" style="flex:1 1 200px">Tên bài<input type="text" id="wt" maxlength="80" placeholder="Bài chưa đặt tên" value="${esc(W.t)}"></label><label for="wk">Giọng<select id="wk">${KEYN.map((n,i)=>`<option value="${i}"${i===W.k?' selected':''}>${n}</option>`).join('')}</select></label><label for="wm">Điệu<select id="wm"><option value="major"${W.m==='major'?' selected':''}>Trưởng</option><option value="minor"${W.m==='minor'?' selected':''}>Thứ</option></select></label></div>
+  <div class="seg" style="margin-bottom:12px" role="group" aria-label="Phần">${W.p.map((x,i)=>`<button data-a="wsec" data-i="${i}" class="${i===W.sec?'on':''}">${esc(x[0])}${x[1].length?' ('+x[1].length+')':''}</button>`).join('')}</div>
+  <div class="card"><div class="pgr" id="wb"></div><div class="row"><button class="pri" data-a="wplay">${ic('play')}Nghe phần này</button><button data-a="wbig">${ic('play')}Nghe tiếng mạnh</button><button data-a="st">${ic('stop')}Dừng</button><button data-a="wundo">Bỏ ô cuối</button><button data-a="wclr">Xoá phần này</button></div><p class="say" id="say" aria-live="polite"></p>
+  <label for="wl" class="sm">Lời cho ${esc(W.p[W.sec][0].toLowerCase())}</label><textarea id="wl" class="ly" placeholder="Viết lời ở đây. Một ý, nhiều hình ảnh.">${esc(W.ly[W.sec])}</textarea></div>
+  <div class="two box"><div class="card" id="wp"></div><div><div class="card"><h3>Vòng mồi theo cảm xúc</h3><div class="lks">${IDEAS.map((x,i)=>`<button data-a="widea" data-i="${i}">${x[0]}</button>`).join('')}</div><p class="sm soft" style="margin-top:10px">Chép vào phần đang mở, theo giọng bạn chọn. Hãy đổi ít nhất một hợp âm để thành của mình.</p></div><div class="card box" id="wn"></div></div></div>
+  <div class="row box"><button class="pri" data-a="wsave">Lưu bài</button><button data-a="wopen">Lưu và luyện đệm bài này</button><button data-a="wnew">Bài mới</button><span id="wsay" class="sm" aria-live="polite"></span></div>
+  ${sv.length?`<div class="sec"><h3>Bài của bạn</h3></div><div class="sng">${sv.sort((x,y)=>y[1].u-x[1].u).map(([k,x])=>`<div class="row"><button style="flex:1" data-a="wload" data-id="${esc(k)}">${esc(x.t)}</button><button data-a="wdel" data-id="${esc(k)}" aria-label="Xoá ${esc(x.t)}">Xoá</button></div>`).join('')}</div>`:''}`;
+  paintW();
+};
+function keepW(){L.w=JSON.stringify(W);keepL()}
+function paintW(){
+  const A=W.p[W.sec][1],pal=palette(W.k,W.m);keepW();
+  $('#wb').innerHTML=A.length?A.map((c,i)=>`<div data-b="${i}" data-a="strum" data-c="${esc(c)}">${esc(c)}</div>`).join(''):'<p class="soft" style="grid-column:1/-1">Chưa có ô nào. Chạm hợp âm bên dưới để thêm.</p>';
+  $('#wp').innerHTML=pal.map(([t,l])=>`<h3>${t}</h3><div class="lks" style="margin-bottom:16px">${l.map(([c,r])=>`<button class="wc" data-a="wadd" data-c="${esc(c)}"><span>${esc(c)}<small>${esc(r)}</small></span></button>`).join('')}</div>`).join('');
+  const l=A[A.length-1],f=A[0],tip=[],home=KEYN[W.k]+(W.m==='minor'?'m':''),n=A.length;
+  if(!n)tip.push('Chọn vòng mồi hoặc bắt đầu bằng '+home+' để nghe như ở nhà.');
+  else{if(n%4)tip.push(`Đang có ${n} ô. Câu 4 hoặc 8 ô dễ hát hơn; 6 ô tạo cảm giác hụt, hãy chỉ dùng khi cố ý.`);
+    if(W.sec===1&&RT[/^[A-G][#b]?/.exec(l)[0]]!==mod(W.k+7,12))tip.push('Tiền điệp khúc nên kết ở '+keyCh(W.k,7,'')+' (V) để điệp khúc bung ra.');
+    if(W.sec===2&&f&&W.p[0][1][0]===f)tip.push('Điệp khúc đang mở đầu bằng cùng hợp âm với đoạn 1. Thử bắt đầu bằng '+keyCh(W.k,W.m==='major'?5:8,'')+' để nghe khác hẳn.');
+    if(W.sec===3&&W.p[2][1].includes(f))tip.push('Bridge nên bắt đầu bằng hợp âm chưa có ở điệp khúc.');
+    if(l===home&&W.sec!==2)tip.push('Phần này đang kết ở nhà. Kết ở IV hoặc V thì người nghe muốn nghe tiếp.');
+    if(!tip.length)tip.push('Ổn rồi. Giờ ngân thử giai điệu lên trên, giữ nốt hợp âm ở phách 1.')}
+  const r=KEYN[W.k],sc=W.m==='major'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+  $('#wn').innerHTML=`<h3>Góp ý cho phần này</h3><ul class="pts">${tip.map(x=>`<li><svg viewBox="0 0 34 38" aria-hidden="true">${PICK}</svg>${esc(x)}</li>`).join('')}</ul><p class="sm soft" style="margin-top:12px">Nốt để viết giai điệu ở ${r} ${W.m==='major'?'trưởng':'thứ'}: ${sc.map(x=>KEYN[mod(W.k+x,12)]).join(' ')}</p>`;
+}
+function wPlay(big){const A=W.p[W.sec][1];if(!A.length){say('Phần này chưa có hợp âm.');return}stop();audio();const sp=60/(big?92:76),pat=PAT[big?'big':'ballad'][1],t0=ac.currentTime+.15;R.run=true;let sch=0,cur=-1;
+  const tk=()=>{if(!R.run)return;while(sch<A.length*2&&t0+sch*4*sp<ac.currentTime+.6){playBar(A[sch%A.length],t0+sch*4*sp,sp,pat,L.band!==false,big,sch);sch++}const i=Math.floor((ac.currentTime-t0)/sp/4);if(i!==cur&&i>=0){cur=i;app.querySelectorAll('#wb .cur').forEach(e=>e.classList.remove('cur'));if(i<A.length*2)app.querySelector(`#wb [data-b="${i%A.length}"]`)?.classList.add('cur');else{stop();return}}R.raf=requestAnimationFrame(tk)};tk()}
+function wSave(){const id=W.id||'w'+Date.now().toString(36);W.id=id;S.imps[id]={w:1,t:W.t||'Bài chưa đặt tên',x:JSON.stringify(W),u:Date.now()};keepW();save();return id}
+P.voice=()=>{
+  const v=L.vr;app.innerHTML=`<div class="ttl"><h2>Luyện hát</h2><p>Đo quãng giọng, tập hát đúng nốt và tìm tông hợp với mình.</p></div>${micBar('')}
+  <div class="two"><div class="card"><h3>Quãng giọng của bạn</h3><div id="vr"></div></div><div class="card"><h3>Hát đúng nốt</h3><div id="vp"></div></div></div>
+  <div class="card box"><h3>Khởi động năm nốt</h3><p class="soft" style="margin-bottom:10px">Ngân "ưm" hoặc rung môi theo đàn: Đô Rê Mi Fa Sol rồi về. Mỗi lượt cao thêm nửa cung. Dừng trước khi thấy căng cổ.</p><div class="row"><button class="pri" data-a="vwarm" data-g="48">${ic('play')}Giọng nam</button><button class="pri" data-a="vwarm" data-g="57">${ic('play')}Giọng nữ</button><button data-a="st">${ic('stop')}Dừng</button></div><p class="say" id="say" aria-live="polite"></p></div>
+  <div class="card box"><h3>Tông nào hợp với bạn?</h3><p class="soft" style="margin-bottom:10px">Nhập nốt thấp nhất và cao nhất của bài theo bản gốc, mình gợi ý nên dời bao nhiêu.</p><div class="ctl"><label for="sl">Nốt thấp nhất<select id="sl">${Array.from({length:37},(_,i)=>i+43).map(m=>`<option value="${m}"${m===52?' selected':''}>${nfull(m)}</option>`).join('')}</select></label><label for="sh">Nốt cao nhất<select id="sh">${Array.from({length:37},(_,i)=>i+50).map(m=>`<option value="${m}"${m===69?' selected':''}>${nfull(m)}</option>`).join('')}</select></label></div><p id="vk" style="font-weight:700"></p></div>`;
+  paintMic();vo={m:0,hist:[],lo:null,hi:null,rec:false,tgt:0,hold:0,ok:0,n:0};paintV();vKey();
+  const f=o=>{if(!$('#vr')){M.subs.delete(f);return}if(ac.currentTime<(vo.deaf||0)){vo.hist=[];return}if(o.c<.9||o.rms<.006){vo.hist=[];return}
+    const H=vo.hist;H.push(o.m);if(H.length>18)H.shift();const m=median(H),st=H.length===18&&Math.max(...H)-Math.min(...H)<1.1;
+    if(vo.rec&&st){const q=Math.round(m);if(vo.lo===null||q<vo.lo){vo.lo=q;paintV()}if(vo.hi===null||q>vo.hi){vo.hi=q;paintV()}}
+    if(vo.tgt){let d=m-vo.tgt;while(d>6)d-=12;while(d<-6)d+=12;const e=$('#vn');if(e){e.setAttribute('transform',`translate(${250+Math.max(-50,Math.min(50,d*25))*4.6} 0)`);e.setAttribute('fill',Math.abs(d)<.35?'var(--ok)':'var(--red)');$('#vs').textContent=Math.abs(d)<.35?'Đúng, giữ nguyên':d<0?'Hơi thấp, đẩy hơi đều hơn':'Hơi cao, thả lỏng cổ';vo.hold=Math.abs(d)<.35?vo.hold+1:0;if(vo.hold>45){vo.ok++;vo.hold=0;vo.tgt=0;mark('voice');paintV('Chuẩn! Bấm để lấy nốt khác.')}}}};
+  page=f;M.subs.add(f);
+};
+function paintV(msg=''){
+  const v=vo.rec?{lo:vo.lo,hi:vo.hi}:L.vr,e=$('#vr');if(!e)return;const near=v?.hi&&v.hi-v.lo>6?VTYPE.map(x=>[x[0],Math.abs(x[1]-v.lo)+Math.abs(x[2]-v.hi)]).sort((a,b)=>a[1]-b[1])[0][0]:'';
+  e.innerHTML=`${v?.lo?`<p style="font-size:30px;font-weight:800">${nfull(v.lo)} tới ${nfull(v.hi)}</p><p class="soft sm">${v.hi-v.lo} nửa cung${near&&!vo.rec?', gần với '+near.toLowerCase()+' (ước lượng, chỉ để chọn tông)':''}. Tầm hát thoải mái khoảng ${nfull(v.lo+2)} tới ${nfull(v.hi-3)}.</p>`:`<p class="soft">${vo.rec?'Ngân "a" một nốt giữa, trượt xuống thấp nhất còn rõ tiếng, rồi lên cao nhất còn thoải mái. Giữ mỗi nốt nửa giây.':'Bật micro, rồi hát từ nốt thấp nhất lên cao nhất mà không gồng.'}</p>`}<div class="row" style="margin-top:12px"><button class="pri" data-a="vrec">${vo.rec?'Xong, lưu lại':v?.lo?'Đo lại':'Bắt đầu đo'}</button></div>`;
+  const p=$('#vp');p.innerHTML=`${vo.tgt?`<p style="font-size:30px;font-weight:800">${nfull(vo.tgt)}</p><svg class="gauge" viewBox="0 0 500 66" aria-hidden="true"><rect x="10" y="40" width="480" height="14" rx="7" fill="var(--tint)"/><rect x="210" y="40" width="80" height="14" fill="var(--ok)"/><path id="vn" d="M0 8l11 -8h-22zM-3 4h6v56h-6z" transform="translate(250 0)" fill="var(--red)"/></svg><p class="say" id="vs">Nghe, tưởng tượng, rồi hát và giữ gần một giây</p>`:`<p class="soft">${msg||'Mình đánh một nốt trong tầm giọng của bạn. Bạn hát lại, kim về giữa là đúng. Khác quãng tám vẫn tính.'}</p>`}<div class="row" style="margin-top:12px"><button class="pri" data-a="vnote">${ic('play')}${vo.tgt?'Nghe lại nốt':'Cho mình một nốt'}</button>${vo.tgt?'<button data-a="vnext">Nốt khác</button>':''}<span class="soft sm">Đúng ${vo.ok} nốt</span></div>`;
+}
+function vKey(){const a=+$('#sl').value,b=+$('#sh').value,v=L.vr,e=$('#vk');if(!v){e.textContent='Hãy đo quãng giọng trước.';return}if(b<=a){e.textContent='Nốt cao nhất phải cao hơn nốt thấp nhất.';return}const f=fitKey(v.lo,v.hi,a,b);e.textContent=(f.s===0?'Giữ nguyên tông gốc là hợp.':`Nên ${f.s>0?'nâng':'hạ'} ${Math.abs(f.s)} nửa cung.`+(f.s>0?` Cách nhanh: kẹp capo cao thêm ${f.s} phím.`:' Cách nhanh: chọn hợp âm của giọng thấp hơn, hoặc giảm số phím capo nếu đang kẹp.'))+(f.over?' Bài này rộng hơn tầm giọng hiện tại, nên đổi vài nốt cao hoặc thấp.':'')}
 const N0={r:'A',s:'pentm',p:'0-15',l:'note'};let SF='all',tn=0,page=null;
 const TN=[['Chuẩn (E A D G B E)',TUNE],['Drop D',[64,59,55,50,45,38]],['Hạ nửa cung (Eb)',TUNE.map(x=>x-1)],['DADGAD',[62,57,55,50,45,38]]];
 function demo(d){
@@ -391,22 +447,34 @@ const g2play=()=>{audio();const t=ac.currentTime+.05;tone(G2.r,t,.7);tone(G2.r+G
 function seq(ms,sp=.38){hush();audio();const t=ac.currentTime+.05;ms.forEach((m,i)=>tone(m,t+i*sp,sp*1.1))}
 
 /* ---------- Điều hướng, sự kiện ---------- */
-const NAV=[['home','home','Hôm nay'],['theory','book','Nhạc lý'],['neck','neck','Cần đàn'],['practice','mic','Luyện và chấm'],['songs','song','Bài hát'],['tuner','tune','Lên dây']];
+const NAV=[['home','home','Hôm nay'],['theory','book','Nhạc lý'],['neck','neck','Cần đàn'],['practice','mic','Luyện và chấm'],['songs','song','Bài hát'],['studio','pen','Sáng tác'],['voice','voice','Luyện hát'],['tuner','tune','Lên dây']];
 function route(){
   stop();R={run:false,mode:'listen'};if(page){M.subs.delete(page);page=null}G1.run=false;
-  const h=location.hash.slice(1)||'home',k=h[1]==='-'?h[0]:'',id=h.slice(2),tab=k==='l'?'theory':k==='p'?(PD.some(x=>x.id===id)?'songs':'practice'):k==='s'||k==='i'?'songs':P[h]&&h!=='lesson'?h:'home';
+  const h=location.hash.slice(1)||'home',k=h[1]==='-'?h[0]:'',id=h.slice(2),tab=k==='l'?'theory':k==='p'?(PD.some(x=>x.id===id)?'songs':'practice'):k==='s'||k==='i'?'songs':k==='w'?'studio':P[h]&&h!=='lesson'?h:'home';
   $('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===tab?'on':''}"${n[0]===tab?' aria-current="page"':''}>${ic(n[1])}${n[2]}</a>`).join('');const on=$('#nav .on');if(on)$('#nav').scrollLeft=on.offsetLeft-60;
   const im=k==='i'&&S.imps[id];
   if(k==='l')P.lesson(id);else if(k==='p'&&ALL.some(x=>x.id===id)){const p=ALL.find(x=>x.id===id),s=PD.includes(p);openPiece(p,{id,kind:s?'song':'ex',back:s?'songs':'practice'})}
   else if(k==='s'&&SONGS.some(x=>x.id===id))openChords(SONGS.find(x=>x.id===id));
   else if(im&&!im.del){const d=importText(im.x);if(d?.kind==='tab')openPiece({...d,t:im.t,n:'Bài bạn dán vào',bpm:70},{id:'i-'+id,kind:'song',back:'songs'});else if(d)openChords({id:'i-'+id,t:im.t,a:'',g:'u',p:[['Cả bài',d.list.join(' ')]]});else P.songs()}
+  else if(k==='w'&&S.imps[id]?.w&&!S.imps[id].del){let d;try{d=JSON.parse(S.imps[id].x)}catch{}const p=(d?.p||[]).filter(x=>x[1].length);p.length?openChords({id:'w-'+id,t:S.imps[id].t,a:'',g:'u',back:'studio',p:p.map(x=>[x[0],x[1].join(' ')])}):P.studio()}
   else P[tab]();
   if(page===null&&tab==='neck'){page=o=>{if(o.ev)g1try(o.ev.m)};M.subs.add(page)}
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const act={
   dm:b=>demoCh(b.dataset.k),
-  st:()=>{stop();say('')},
+  st:()=>{stop();clearTimeout(R.wt);say('')},
+  focus:b=>{L.focus=b.dataset.v;keepL();P.theory()},
+  wsec:b=>{stop();W.sec=+b.dataset.i;P.studio()},wadd:b=>{const A=W.p[W.sec][1];if(!R.run){hush();strum(b.dataset.c)}if(A.length<32){A.push(b.dataset.c);paintW()}},
+  wundo:()=>{W.p[W.sec][1].pop();paintW()},wclr:()=>{stop();W.p[W.sec][1]=[];paintW()},wplay:()=>wPlay(false),wbig:()=>wPlay(true),
+  widea:b=>{const x=IDEAS[b.dataset.i];stop();W.m=x[1];$('#wm').value=x[1];W.p[W.sec][1]=ideaCh(W.k,x[2]);paintW();wPlay(false)},
+  wsave:()=>{wSave();P.studio();$('#wsay').textContent='Đã lưu.'},wopen:()=>{if(!W.p.some(x=>x[1].length)){$('#wsay').textContent='Hãy thêm vài hợp âm trước.';return}location.hash='w-'+wSave()},
+  wnew:()=>{stop();W=wNew();P.studio()},wload:b=>{stop();try{W={...JSON.parse(S.imps[b.dataset.id].x),id:b.dataset.id}}catch{}P.studio();scrollTo(0,0)},
+  wdel:b=>{if(!b.dataset.y){b.dataset.y=1;b.textContent='Xoá thật?';return}const k=b.dataset.id;S.imps[k]={del:1,u:Date.now()};if(W.id===k)W.id=null;save();P.studio()},
+  vrec:async()=>{if(vo.rec){vo.rec=false;if(vo.hi-vo.lo>2){L.vr={lo:vo.lo,hi:vo.hi};keepL();mark('voice')}paintV();vKey();return}if(!M.on&&!(await micOn()))return;vo.lo=vo.hi=null;vo.rec=true;vo.tgt=0;paintV()},
+  vnote:async()=>{if(!M.on&&!(await micOn()))return;if(!vo.tgt){const v=L.vr||{lo:50,hi:66},a=v.lo+3,b=Math.max(a+3,v.hi-4);let q;do q=a+Math.floor(Math.random()*(b-a+1));while(q===vo.last);vo.last=vo.tgt=q;vo.hold=0;paintV()}hush();vo.deaf=ac.currentTime+1.5;tone(vo.tgt,0,1.2,.6)},
+  vnext:()=>{vo.tgt=0;act.vnote()},
+  vwarm:b=>{stop();audio();const g=+b.dataset.g,t0=ac.currentTime+.2,sp=.42;let t=0;for(let k=0;k<8;k++){strum(KEYN[mod(g+k,12)],t0+t,.9);t+=1;[0,2,4,5,7,5,4,2,0].forEach((x,i)=>{tone(g+k+x,t0+t,i===8?.8:.4,.55);t+=i===8?1:sp});const kk=k,at=t;R.tos=(R.tos||[]).concat(setTimeout(()=>say('Lượt '+(kk+1)+' trên 8, bắt đầu từ '+nfull(g+kk)),200+(at-5.4)*1000))}R.tos.push(setTimeout(()=>{say('Xong khởi động. Uống ngụm nước rồi hát bài nhẹ trước.');mark('voice')},t*1000+300))},
   ex:()=>{if(R.run&&R.mode==='wait'){hush();audio();const i=R.ch?+(app.querySelector('#pgr .cur')?.dataset.b??0):+(app.querySelector('.n.cur')?.dataset.n??0);R.deaf=ac.currentTime+1.9;if(R.ch)strum(R.list[i],0,1.4);else R.p.notes[i].ms.forEach(m=>tone(m,0,1.1));return}stop();setMode('listen');go()},
   micon:()=>micOn(),micoff:()=>micOff(),calib:()=>calib(),go:()=>go(),
   mode:b=>{stop();R.mode=b.dataset.m;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));hint()},
@@ -432,10 +500,10 @@ const act={
 const sel=()=>{const a=$('#bf'),b=$('#bt');if(a){a.value=R.from;b.value=R.to}$('#bpm').value=R.bpm;$('#bpmo').textContent=R.bpm;$('#rep').innerHTML='';redraw();nextDot(firstNote())};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a]?.(b)});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='bpm'){if(R.run)stop();R.bpm=+t.value;$('#bpmo').textContent=t.value}else if(t.id==='vol'){L.vol=+t.value;keepL();if(bus)bus.gain.value=L.vol}else if(t.id==='ix'){L.draft=t.value;keepL()}});
+  if(t.id==='bpm'){if(R.run)stop();R.bpm=+t.value;$('#bpmo').textContent=t.value}else if(t.id==='vol'){L.vol=+t.value;keepL();if(bus)bus.gain.value=L.vol}else if(t.id==='ix'){L.draft=t.value;keepL()}else if(t.id==='wt'){W.t=t.value;keepW()}else if(t.id==='wl'){W.ly[W.sec]=t.value;keepW()}});
 document.addEventListener('change',e=>{const t=e.target,v=t.value;
   if(t.id==='bf'||t.id==='bt'){stop();R[t.id==='bf'?'from':'to']=+v;if(R.from>R.to){if(t.id==='bf')R.to=R.from;else R.from=R.to}sel()}
-  else if(t.id==='nr'){N0.r=v;paintNeck()}else if(t.id==='ns'){N0.s=v;paintNeck()}else if(t.id==='np'){N0.p=v;paintNeck()}else if(t.id==='cr')dict();
+  else if(t.id==='nr'){N0.r=v;paintNeck()}else if(t.id==='ns'){N0.s=v;paintNeck()}else if(t.id==='np'){N0.p=v;paintNeck()}else if(t.id==='cr')dict();else if(t.id==='skip'){L.skip=t.checked;keepL();P.theory()}else if(t.id==='sl'||t.id==='sh')vKey();else if(t.id==='wm'){W.m=v;paintW()}else if(t.id==='wk'){const d=+v-W.k;W.p.forEach(x=>x[1]=x[1].map(c=>{const m=/^([A-G][#b]?)(.*)$/.exec(c);return KEYN[mod(RT[m[1]]+d,12)]+m[2]}));W.k=+v;stop();paintW()}
   else if(t.id==='tn'){tn=+v;M.subs.delete(page);P.tuner()}else if(t.id==='tone'){L.tone=v;keepL()}
   else if(t.id==='dev'){L.dev=v;keepL();micOff();micOn()}else if(t.id==='pat'){stop();R.pat=v;paintPat()}else if(t.id==='band'){L.band=t.checked;keepL();if(R.run&&R.mode==='listen')stop()}else if(t.id==='rec'&&t.files[0])fromFile(t.files[0])});
 let rw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==rw&&!R.run){rw=innerWidth;redraw()}});ro.observe(document.body);
